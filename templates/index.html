@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub & Social Share</title>
+    <meta name="description" content="Monitorea y comparte las últimas novedades y notas de la versión de Google Cloud BigQuery. Genera, edita y publica tuits directamente en tiempo real.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation & Quick Stats -->
+        <aside class="sidebar" aria-label="Navegación e Información del Canal">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-database logo-icon"></i>
+                    <div class="logo-glow"></div>
+                </div>
+                <div class="brand-info">
+                    <h2>BQ Release Hub</h2>
+                    <span>Google Cloud BigQuery</span>
+                </div>
+            </div>
+
+            <!-- Stats Module -->
+            <section class="sidebar-section">
+                <h3 class="section-title">Resumen del Feed</h3>
+                <div class="stats-grid">
+                    <div class="stat-card" id="stat-total" title="Total de actualizaciones en el feed">
+                        <span class="stat-num">-</span>
+                        <span class="stat-label">Total</span>
+                    </div>
+                    <div class="stat-card border-feature" id="stat-features" title="Nuevas características">
+                        <span class="stat-num">-</span>
+                        <span class="stat-label">Features</span>
+                    </div>
+                    <div class="stat-card border-issue" id="stat-issues" title="Problemas y errores corregidos o activos">
+                        <span class="stat-num">-</span>
+                        <span class="stat-label">Issues</span>
+                    </div>
+                    <div class="stat-card border-announcement" id="stat-announcements" title="Anuncios de productos y deprecaciones">
+                        <span class="stat-num">-</span>
+                        <span class="stat-label">Anuncios</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tweet History Module -->
+            <section class="sidebar-section tweets-history-section">
+                <h3 class="section-title">Historial de Tuits</h3>
+                <div class="tweets-list-container">
+                    <div id="tweets-history" class="tweets-history">
+                        <div class="empty-state">
+                            <i class="fa-brands fa-x-twitter"></i>
+                            <p>No se han publicado tuits aún</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title-container">
+                    <h1>Notas de la Versión de BigQuery</h1>
+                    <p class="subtitle">Monitorea y comparte las últimas novedades de Google Cloud BigQuery en tiempo real.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="btn-refresh" class="btn btn-primary btn-refresh" aria-label="Actualizar notas del feed" title="Actualizar notas de la versión">
+                        <i class="fa-solid fa-arrows-rotate refresh-icon" id="refresh-icon"></i>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Control Bar (Search & Filter) -->
+            <section class="control-bar" aria-label="Filtros y Búsqueda">
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Buscar en actualizaciones..." aria-label="Buscar en actualizaciones">
+                    <button id="btn-clear-search" class="clear-search-btn" aria-label="Limpiar búsqueda" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="filters-container" id="filters-container">
+                    <button class="filter-pill active" data-filter="all" id="filter-all">Todos</button>
+                    <button class="filter-pill border-feature" data-filter="Feature" id="filter-features">Features</button>
+                    <button class="filter-pill border-announcement" data-filter="Announcement" id="filter-announcements">Anuncios</button>
+                    <button class="filter-pill border-issue" data-filter="Issue" id="filter-issues">Issues</button>
+                    <button class="filter-pill border-deprecation" data-filter="Deprecation" id="filter-deprecations">Deprecations</button>
+                </div>
+            </section>
+
+            <!-- Feed Content -->
+            <section class="feed-section" aria-label="Lista de actualizaciones">
+                <div id="feed-container" class="feed-container">
+                    <!-- Skeletons render here first -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Twitter Composer Modal Dialog -->
+    <dialog id="tweet-modal" closedby="any" aria-labelledby="modal-title">
+        <div class="modal-wrapper">
+            <header class="modal-header">
+                <h2 id="modal-title">Compartir Actualización en X</h2>
+                <button id="btn-close-modal" class="modal-close-btn" aria-label="Cerrar modal">&times;</button>
+            </header>
+            
+            <div class="modal-body">
+                <!-- High fidelity Tweet Mockup -->
+                <div class="tweet-preview-card">
+                    <div class="tweet-preview-header">
+                        <div class="tweet-avatar-gradient">BQ</div>
+                        <div class="tweet-user-info">
+                            <span class="tweet-display-name">BigQuery Releases <i class="fa-solid fa-circle-check verification-badge"></i></span>
+                            <span class="tweet-handle">@BigQueryFeed</span>
+                        </div>
+                        <i class="fa-brands fa-x-twitter tweet-platform-logo"></i>
+                    </div>
+                    
+                    <div class="tweet-preview-body">
+                        <textarea id="tweet-text" rows="5" placeholder="¿Qué está pasando?" aria-label="Texto del tuit" maxlength="280"></textarea>
+                    </div>
+                    
+                    <div class="tweet-preview-footer">
+                        <div class="tweet-metrics">
+                            <span><i class="fa-regular fa-comment"></i> 0</span>
+                            <span><i class="fa-regular fa-retweet"></i> 0</span>
+                            <span><i class="fa-regular fa-heart"></i> 0</span>
+                            <span><i class="fa-regular fa-bookmark"></i> 0</span>
+                        </div>
+                        <div class="tweet-char-counter">
+                            <svg class="progress-ring" width="30" height="30">
+                                <circle class="progress-ring-bg" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2" fill="transparent" r="12" cx="15" cy="15"/>
+                                <circle class="progress-ring-circle" id="progress-circle" stroke="#1d9bf0" stroke-width="2" fill="transparent" r="12" cx="15" cy="15"/>
+                            </svg>
+                            <span id="char-count" class="char-count-text">280</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-tips">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <p>Puedes editar el texto libremente antes de publicarlo. Se han añadido hashtags recomendados de forma automática.</p>
+                </div>
+            </div>
+            
+            <footer class="modal-footer">
+                <button id="btn-copy-tweet" class="btn btn-secondary" id="btn-copy">
+                    <i class="fa-regular fa-copy"></i> Copiar Texto
+                </button>
+                <button id="btn-publish-tweet" class="btn btn-primary" id="btn-publish">
+                    <i class="fa-brands fa-x-twitter"></i> Publicar y Registrar
+                </button>
+            </footer>
+        </div>
+    </dialog>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <i class="fa-solid fa-circle-check toast-icon" id="toast-icon"></i>
+        <span id="toast-message" class="toast-message">Copiado con éxito!</span>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
