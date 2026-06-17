@@ -14,6 +14,7 @@ const btnClearSearch = document.getElementById('btn-clear-search');
 const filtersContainer = document.getElementById('filters-container');
 const btnRefresh = document.getElementById('btn-refresh');
 const refreshIcon = document.getElementById('refresh-icon');
+const btnExportCsv = document.getElementById('btn-export-csv');
 
 const tweetModal = document.getElementById('tweet-modal');
 const btnCloseModal = document.getElementById('btn-close-modal');
@@ -143,6 +144,11 @@ function setupEventListeners() {
 
     // Publish tweet button
     btnPublishTweet.addEventListener('click', publishAndRegisterTweet);
+
+    // Export CSV button
+    if (btnExportCsv) {
+        btnExportCsv.addEventListener('click', exportToCSV);
+    }
 }
 
 // ==========================================================================
@@ -320,6 +326,9 @@ function renderFeed() {
                                 <i class="fa-brands fa-x-twitter"></i> Tuiteado
                             </span>
                         ` : ''}
+                        <button class="btn-copy-card" onclick="copyCardToClipboard('${encodeURIComponent(item.description)}')" title="Copiar contenido al portapapeles" aria-label="Copiar contenido de esta actualización">
+                            <i class="fa-regular fa-copy"></i> Copiar
+                        </button>
                         <button class="btn-tweet" onclick="openTweetComposer('${entry.date}', '${item.type}', '${encodeURIComponent(item.description)}', '${item.id}')" aria-label="Preparar tuit sobre esta actualización">
                             <i class="fa-brands fa-x-twitter"></i> Tuitar
                         </button>
@@ -598,4 +607,92 @@ function showToast(message, type = "success") {
     setTimeout(() => {
         toastElement.classList.remove('show');
     }, 3500);
+}
+
+// ==========================================================================
+// New Utility Functions: Copy Card & Export CSV
+// ==========================================================================
+
+function copyCardToClipboard(descEncoded) {
+    const rawDescription = decodeURIComponent(descEncoded);
+    const plainText = htmlToPlainText(rawDescription);
+    
+    navigator.clipboard.writeText(plainText)
+        .then(() => {
+            showToast("¡Contenido copiado al portapapeles!", "success");
+        })
+        .catch(err => {
+            console.error("Error al copiar texto:", err);
+            showToast("No se pudo copiar el contenido", "error");
+        });
+}
+
+function exportToCSV() {
+    const csvRows = [];
+    
+    // Headers with UTF-8 support
+    csvRows.push(['Fecha', 'Tipo', 'Descripción', 'Enlace']);
+    
+    let exportCount = 0;
+    
+    releaseEntries.forEach(entry => {
+        const filteredItems = entry.items.filter(item => {
+            // Apply category pill filter
+            if (activeFilter !== 'all') {
+                if (activeFilter === 'Announcement') {
+                    if (item.type !== 'Announcement' && item.type !== 'Deprecation') return false;
+                } else if (item.type !== activeFilter) {
+                    return false;
+                }
+            }
+            
+            // Apply text search filter
+            if (searchQuery) {
+                const plainTextDesc = htmlToPlainText(item.description).toLowerCase();
+                const typeText = item.type.toLowerCase();
+                const dateText = entry.date.toLowerCase();
+                
+                return plainTextDesc.includes(searchQuery) || 
+                       typeText.includes(searchQuery) || 
+                       dateText.includes(searchQuery);
+            }
+            
+            return true;
+        });
+        
+        filteredItems.forEach(item => {
+            const plainTextDesc = htmlToPlainText(item.description);
+            // Double quote values and escape existing quotes by doubling them
+            const cleanDate = entry.date.replace(/"/g, '""');
+            const cleanType = item.type.replace(/"/g, '""');
+            const cleanDesc = plainTextDesc.replace(/"/g, '""');
+            const cleanLink = (entry.link || '').replace(/"/g, '""');
+            
+            csvRows.push([`"${cleanDate}"`, `"${cleanType}"`, `"${cleanDesc}"`, `"${cleanLink}"`]);
+            exportCount++;
+        });
+    });
+    
+    if (exportCount === 0) {
+        showToast("No hay datos para exportar con los filtros actuales.", "error");
+        return;
+    }
+    
+    // Excel-compatible UTF-8 BOM
+    const csvContent = "\uFEFF" + csvRows.map(e => e.join(",")).join("\n");
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    
+    const dateStr = new Date().toISOString().split('T')[0];
+    const categoryName = activeFilter === 'all' ? 'todas' : activeFilter.toLowerCase();
+    link.setAttribute("download", `bq_releases_${categoryName}_${dateStr}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showToast(`¡Exportadas ${exportCount} notas de versión a CSV!`, "success");
 }
