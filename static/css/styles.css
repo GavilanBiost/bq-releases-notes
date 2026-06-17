@@ -1166,3 +1166,75 @@ dialog::backdrop {
     font-size: 0.9rem;
     max-width: 400px;
 }
+
+/* ==========================================================================
+   Light Theme Override Variables (anulando las variables raíz de CSS)
+   ========================================================================== */
+body.light-theme {
+    /* Base background & surface elements */
+    --bg-dark: #f0f2f5;
+    --bg-surface: rgba(255, 255, 255, 0.82);
+    --bg-card: rgba(255, 255, 255, 0.75);
+    --bg-card-hover: rgba(255, 255, 255, 0.95);
+    
+    /* Text variables */
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    
+    /* Border adjustments */
+    --border-color: rgba(0, 0, 0, 0.07);
+    --border-color-hover: rgba(0, 0, 0, 0.16);
+    
+    /* Shadows configuration */
+    --shadow-premium: 0 10px 25px -10px rgba(0, 0, 0, 0.05), 0 1px 1px 0 rgba(255, 255, 255, 0.9) inset;
+    --shadow-glow: 0 0 20px rgba(66, 133, 244, 0.05);
+}
+
+/* Adjust gradients opacity for the ambient effect in light theme */
+body.light-theme::before {
+    background: radial-gradient(circle, rgba(66, 133, 244, 0.05) 0%, rgba(0,0,0,0) 70%);
+}
+body.light-theme::after {
+    background: radial-gradient(circle, rgba(29, 161, 242, 0.03) 0%, rgba(0,0,0,0) 70%);
+}
+
+/* Light Theme overrides for dialog wrapper */
+body.light-theme .modal-wrapper {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.12);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+body.light-theme .modal-header h2 {
+    color: #0f1419;
+}
+body.light-theme .modal-close-btn {
+    color: #536471;
+}
+body.light-theme .modal-close-btn:hover {
+    color: #0f1419;
+}
+
+/* Light theme overrides for X/Twitter composer card */
+body.light-theme .tweet-preview-card {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.15);
+}
+body.light-theme .tweet-display-name {
+    color: #0f1419;
+}
+body.light-theme .tweet-preview-body textarea {
+    color: #0f1419;
+}
+body.light-theme .tweet-preview-footer {
+    border-top-color: rgba(0, 0, 0, 0.08);
+}
+body.light-theme .char-count-text {
+    color: #536471;
+}
+
+/* Theme Toggle Button focus & alignment tweak */
+.btn-theme-toggle {
+    padding: 0.75rem !important;
+    min-width: 44px;
+}
