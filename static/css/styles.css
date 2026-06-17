@@ -322,11 +322,13 @@ body::after {
     flex-direction: column;
     gap: 0.5rem;
     transition: var(--transition-fast);
+    cursor: pointer;
 }
 
 .history-card:hover {
-    border-color: rgba(29, 161, 242, 0.4);
-    background: rgba(29, 161, 242, 0.03);
+    border-color: rgba(29, 161, 242, 0.45);
+    background: rgba(29, 161, 242, 0.05);
+    transform: scale(1.02);
 }
 
 .history-header {
@@ -342,9 +344,35 @@ body::after {
     font-weight: 600;
 }
 
+.history-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.btn-history-delete {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.75rem;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: var(--transition-fast);
+}
+
+.btn-history-delete:hover {
+    color: var(--color-issue);
+    background: rgba(239, 68, 68, 0.1);
+}
+
 .history-time {
     color: var(--text-muted);
     font-size: 0.7rem;
+    align-self: flex-end;
 }
 
 .history-text {
@@ -353,6 +381,33 @@ body::after {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* Sidebar header clear history button */
+.tweets-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-clear-history {
+    background: transparent;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: var(--color-issue);
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: var(--transition-fast);
+}
+
+.btn-clear-history:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: var(--color-issue);
 }
 
 /* ==========================================================================
@@ -1237,4 +1292,92 @@ body.light-theme .char-count-text {
 .btn-theme-toggle {
     padding: 0.75rem !important;
     min-width: 44px;
+}
+
+/* ==========================================================================
+   New Layout and Utility Styles (Filters Group & Scroll Top)
+   ========================================================================== */
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex-grow: 1;
+}
+
+.filter-label {
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    min-width: 80px;
+    align-self: center;
+}
+
+@media (max-width: 900px) {
+    .filter-label {
+        align-self: flex-start;
+        margin-bottom: 0.25rem;
+    }
+    .filters-container {
+        flex-direction: row;
+    }
+}
+
+/* Status Filter Pill Colors */
+.filter-pill.border-tweeted.active {
+    background: rgba(29, 161, 242, 0.08);
+    border-color: var(--twitter-blue);
+    color: var(--twitter-blue);
+}
+.filter-pill.border-pending.active {
+    background: rgba(66, 133, 244, 0.08);
+    border-color: var(--google-blue);
+    color: var(--google-blue);
+}
+
+/* Scroll To Top Button styling */
+.btn-scroll-top {
+    position: fixed;
+    bottom: 2.5rem;
+    right: 2.5rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--google-blue), var(--twitter-blue));
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 15px rgba(29, 161, 242, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s, background 0.3s;
+    z-index: 99;
+}
+
+.btn-scroll-top.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.btn-scroll-top:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(29, 161, 242, 0.4);
+}
+
+.btn-scroll-top:active {
+    transform: translateY(0);
+}
+
+/* Light Theme tweaks for Scroll Top */
+body.light-theme .btn-scroll-top {
+    box-shadow: 0 4px 15px rgba(29, 161, 242, 0.2);
 }

@@ -54,7 +54,12 @@
 
             <!-- Tweet History Module -->
             <section class="sidebar-section tweets-history-section">
-                <h3 class="section-title">Historial de Tuits</h3>
+                <h3 class="section-title tweets-history-header">
+                    <span>Historial de Tuits</span>
+                    <button id="btn-clear-history" class="btn-clear-history" title="Borrar todo el historial" style="display: none;" aria-label="Borrar todo el historial">
+                        <i class="fa-solid fa-trash-can"></i> Limpiar
+                    </button>
+                </h3>
                 <div class="tweets-list-container">
                     <div id="tweets-history" class="tweets-history">
                         <div class="empty-state">
@@ -98,12 +103,22 @@
                     </button>
                 </div>
                 
-                <div class="filters-container" id="filters-container">
-                    <button class="filter-pill active" data-filter="all" id="filter-all">Todos</button>
-                    <button class="filter-pill border-feature" data-filter="Feature" id="filter-features">Features</button>
-                    <button class="filter-pill border-announcement" data-filter="Announcement" id="filter-announcements">Anuncios</button>
-                    <button class="filter-pill border-issue" data-filter="Issue" id="filter-issues">Issues</button>
-                    <button class="filter-pill border-deprecation" data-filter="Deprecation" id="filter-deprecations">Deprecations</button>
+                <div class="control-group">
+                    <div class="filters-container" id="filters-container">
+                        <span class="filter-label">Categorías:</span>
+                        <button class="filter-pill active" data-filter="all" id="filter-all">Todos</button>
+                        <button class="filter-pill border-feature" data-filter="Feature" id="filter-features">Features</button>
+                        <button class="filter-pill border-announcement" data-filter="Announcement" id="filter-announcements">Anuncios</button>
+                        <button class="filter-pill border-issue" data-filter="Issue" id="filter-issues">Issues</button>
+                        <button class="filter-pill border-deprecation" data-filter="Deprecation" id="filter-deprecations">Deprecations</button>
+                    </div>
+                    
+                    <div class="filters-container" id="status-filters-container">
+                        <span class="filter-label">Estado:</span>
+                        <button class="filter-pill active" data-status="all" id="filter-status-all">Todos</button>
+                        <button class="filter-pill border-tweeted" data-status="tweeted" id="filter-status-tweeted">Tuiteados</button>
+                        <button class="filter-pill border-pending" data-status="pending" id="filter-status-pending">Pendientes</button>
+                    </div>
                 </div>
             </section>
 
@@ -173,6 +188,11 @@
             </footer>
         </div>
     </dialog>
+
+    <!-- Scroll To Top Floating Button -->
+    <button id="btn-scroll-top" class="btn-scroll-top" aria-label="Volver al inicio" title="Volver al inicio">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
 
     <!-- Toast Notification -->
     <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">

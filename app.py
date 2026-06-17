@@ -137,7 +137,7 @@ def api_releases():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
-@app.route('/api/tweets', methods=['GET', 'POST'])
+@app.route('/api/tweets', methods=['GET', 'POST', 'DELETE'])
 def api_tweets():
     if request.method == 'POST':
         try:
@@ -176,6 +176,13 @@ def api_tweets():
             return jsonify({'status': 'success', 'tweet': new_tweet})
         except Exception as e:
             return jsonify({'status': 'error', 'message': str(e)}), 500
+    elif request.method == 'DELETE':
+        try:
+            with open(TWEETS_FILE, 'w') as f:
+                json.dump([], f)
+            return jsonify({'status': 'success', 'message': 'All tweets history cleared'})
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': str(e)}), 500
     else:
         # GET history
         try:
@@ -184,6 +191,25 @@ def api_tweets():
             return jsonify({'status': 'success', 'data': tweets})
         except Exception as e:
             return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/tweets/<tweet_id>', methods=['DELETE'])
+def delete_tweet(tweet_id):
+    try:
+        with open(TWEETS_FILE, 'r') as f:
+            tweets = json.load(f)
+            
+        # Filter out the deleted tweet
+        filtered_tweets = [t for t in tweets if t['id'] != tweet_id]
+        
+        if len(filtered_tweets) == len(tweets):
+            return jsonify({'status': 'error', 'message': 'Tweet not found'}), 404
+            
+        with open(TWEETS_FILE, 'w') as f:
+            json.dump(filtered_tweets, f, indent=2)
+            
+        return jsonify({'status': 'success', 'message': f'Tweet {tweet_id} deleted successfully'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5001)

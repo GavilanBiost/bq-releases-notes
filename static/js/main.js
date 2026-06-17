@@ -2,6 +2,7 @@
 let releaseEntries = [];
 let tweetedItemIds = new Set();
 let activeFilter = 'all';
+let activeStatusFilter = 'all';
 let searchQuery = '';
 
 // SVG Progress Ring calculation details
@@ -29,6 +30,10 @@ const progressCircle = document.getElementById('progress-circle');
 const tweetsHistoryContainer = document.getElementById('tweets-history');
 const toastElement = document.getElementById('toast');
 const toastMessage = document.getElementById('toast-message');
+
+const statusFiltersContainer = document.getElementById('status-filters-container');
+const btnClearHistory = document.getElementById('btn-clear-history');
+const btnScrollTop = document.getElementById('btn-scroll-top');
 
 // Stats DOM elements
 const statTotal = document.getElementById('stat-total').querySelector('.stat-num');
@@ -165,6 +170,41 @@ function setupEventListeners() {
     if (btnThemeToggle) {
         btnThemeToggle.addEventListener('click', toggleTheme);
     }
+
+    // Status filter pills click listener
+    if (statusFiltersContainer) {
+        statusFiltersContainer.addEventListener('click', (e) => {
+            const pill = e.target.closest('.filter-pill');
+            if (!pill) return;
+            
+            document.querySelectorAll('#status-filters-container .filter-pill').forEach(btn => btn.classList.remove('active'));
+            pill.classList.add('active');
+            
+            activeStatusFilter = pill.getAttribute('data-status');
+            renderFeed();
+        });
+    }
+
+    // Clear history button listener
+    if (btnClearHistory) {
+        btnClearHistory.addEventListener('click', clearTweetHistory);
+    }
+
+    // Scroll back to top button listener
+    if (btnScrollTop) {
+        btnScrollTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    // Window scroll listener for Scroll to Top visibility
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+            btnScrollTop.classList.add('show');
+        } else {
+            btnScrollTop.classList.remove('show');
+        }
+    });
 }
 
 // ==========================================================================
@@ -295,9 +335,18 @@ function renderFeed() {
                 const typeText = item.type.toLowerCase();
                 const dateText = entry.date.toLowerCase();
                 
-                return plainTextDesc.includes(searchQuery) || 
-                       typeText.includes(searchQuery) || 
-                       dateText.includes(searchQuery);
+                if (!plainTextDesc.includes(searchQuery) && 
+                    !typeText.includes(searchQuery) && 
+                    !dateText.includes(searchQuery)) {
+                    return false;
+                }
+            }
+            
+            // Apply tweet status filter
+            if (activeStatusFilter !== 'all') {
+                const isTweeted = tweetedItemIds.has(item.id);
+                if (activeStatusFilter === 'tweeted' && !isTweeted) return false;
+                if (activeStatusFilter === 'pending' && isTweeted) return false;
             }
             
             return true;
@@ -376,6 +425,15 @@ function renderFeed() {
 function renderTweetHistory(tweets) {
     tweetsHistoryContainer.innerHTML = '';
     
+    // Toggle global clear history button in sidebar
+    if (btnClearHistory) {
+        if (tweets.length > 0) {
+            btnClearHistory.style.display = 'inline-flex';
+        } else {
+            btnClearHistory.style.display = 'none';
+        }
+    }
+    
     if (tweets.length === 0) {
         tweetsHistoryContainer.innerHTML = `
             <div class="empty-state">
@@ -390,13 +448,26 @@ function renderTweetHistory(tweets) {
         const timeAgo = formatTimeAgo(tweet.timestamp);
         const card = document.createElement('article');
         card.className = 'history-card';
+        card.setAttribute('title', 'Haz clic para ver o volver a redactar');
         card.innerHTML = `
             <header class="history-header">
                 <span class="history-tag tag-${(tweet.item_type || 'update').toLowerCase()}">${tweet.item_type || 'Update'}</span>
-                <span class="history-time" title="${new Date(tweet.timestamp * 1000).toLocaleString()}">${timeAgo}</span>
+                <div class="history-actions">
+                    <button class="btn-history-delete" onclick="deleteTweet(event, '${tweet.id}')" title="Eliminar del historial" aria-label="Eliminar tuit del historial">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
             </header>
-            <p class="history-text" title="${tweet.text}">${tweet.text}</p>
+            <p class="history-text">${tweet.text}</p>
+            <span class="history-time" title="${new Date(tweet.timestamp * 1000).toLocaleString()}">${timeAgo}</span>
         `;
+        
+        card.addEventListener('click', (e) => {
+            // Prevent triggering if click was on delete button
+            if (e.target.closest('.btn-history-delete')) return;
+            openTweetComposerWithText(tweet.text, tweet.item_id, tweet.release_date, tweet.item_type);
+        });
+        
         tweetsHistoryContainer.appendChild(card);
     });
 }
@@ -724,5 +795,61 @@ function toggleTheme() {
         if (themeIcon) themeIcon.className = 'fa-solid fa-sun';
         localStorage.setItem('theme', 'dark');
         showToast("Modo Oscuro activado", "info");
+    }
+}
+
+function openTweetComposerWithText(text, itemId, dateStr, typeStr) {
+    tweetTextarea.value = text;
+    activeTweetItem = {
+        id: itemId,
+        date: dateStr,
+        type: typeStr
+    };
+    updateCharCounter();
+    tweetModal.showModal();
+}
+
+async function deleteTweet(event, tweetId) {
+    event.stopPropagation(); // Prevent opening modal
+    if (!confirm("¿Deseas eliminar esta publicación del historial?")) return;
+    
+    try {
+        const response = await fetch(`/api/tweets/${tweetId}`, {
+            method: 'DELETE'
+        });
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            showToast("Publicación eliminada", "success");
+            await fetchTweetHistory();
+            renderFeed(); // Refresh the tweeted status badges in feed
+        } else {
+            throw new Error(result.message || "Error al borrar");
+        }
+    } catch (error) {
+        console.error("Error deleting tweet:", error);
+        showToast("Error al eliminar el registro", "error");
+    }
+}
+
+async function clearTweetHistory() {
+    if (!confirm("¿Estás seguro de que deseas vaciar todo el historial de tuits? Esta acción eliminará permanentemente todos los registros locales.")) return;
+    
+    try {
+        const response = await fetch('/api/tweets', {
+            method: 'DELETE'
+        });
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            showToast("Historial vaciado correctamente", "success");
+            await fetchTweetHistory();
+            renderFeed(); // Refresh the tweeted status badges in feed
+        } else {
+            throw new Error(result.message || "Error al vaciar");
+        }
+    } catch (error) {
+        console.error("Error clearing history:", error);
+        showToast("Error al vaciar el historial", "error");
     }
 }
